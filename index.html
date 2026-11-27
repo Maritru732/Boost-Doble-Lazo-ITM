@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boost Síncrono con Control en Doble Lazo · ITM</title>
+<meta name="description" content="Convertidor Boost síncrono 12 V → 24 V con control digital en cascada (corriente y tensión) implementado en Arduino Uno. Electrónica de Potencia, ITM 2026-2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --soft:#eef2f7; --line:#dfe4ea;
+  --ink:#18212d; --text:#333e4c; --muted:#617082;
+  --blue:#1d4f91; --blue-soft:#e7eef8; --amber:#c76a0a; --amber-soft:#fbf0e3;
+  --green:#17703a; --green-soft:#e6f3ea; --red:#a8322a; --red-soft:#f9e9e7;
+  --serif:'Source Serif 4',Georgia,serif; --sans:'Source Sans 3',system-ui,sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.65}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+strong{color:var(--ink);font-weight:600}
+
+/* ---------- PORTADA ---------- */
+.hero{background:var(--surface);border-bottom:1px solid var(--line)}
+.hero-in{max-width:1160px;margin:0 auto;padding:4.5rem 1.5rem 4rem;display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
+.kicker{font-size:.82rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem}
+h1{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.15;margin-bottom:1.2rem}
+.hero p{font-size:1.08rem;color:var(--muted);margin-bottom:1.8rem;max-width:560px}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.92rem;color:var(--muted);margin-bottom:1.8rem}
+.meta b{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-block;padding:.72rem 1.3rem;border-radius:8px;font-weight:600;font-size:.95rem;text-decoration:none;transition:.2s}
+.btn-1{background:var(--blue);color:#fff} .btn-1:hover{background:#163e73}
+.btn-2{border:1.5px solid var(--blue);color:var(--blue)} .btn-2:hover{background:var(--blue-soft)}
+.hero-photo{border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(24,33,45,.16)}
+.hero-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* ---------- SECCIONES ---------- */
+section{border-bottom:1px solid var(--line)}
+section.w{background:var(--surface)}
+.wrap{max-width:1160px;margin:0 auto;padding:4.2rem 1.5rem}
+.sec-head{display:flex;align-items:baseline;gap:1rem;margin-bottom:.4rem}
+.sec-n{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--amber)}
+h2{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:clamp(1.55rem,2.6vw,2.1rem);line-height:1.2}
+.rule{height:2px;width:56px;background:var(--amber);margin:.9rem 0 1.8rem}
+h3{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:1.25rem;margin:2.4rem 0 .9rem}
+p{margin-bottom:1rem}
+.lead{font-size:1.1rem;color:var(--ink);max-width:920px}
+.small{font-size:.92rem;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0 .5rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem}
+section.w .stat{background:var(--bg)}
+.stat b{display:block;font-family:var(--serif);font-size:1.65rem;color:var(--blue);line-height:1.15}
+.stat span{font-size:.88rem;color:var(--muted)}
+
+.olist{list-style:none;counter-reset:n;display:grid;gap:.7rem;max-width:960px}
+.olist li{counter-increment:n;position:relative;padding:.85rem 1rem .85rem 3.2rem;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+section.w .olist li{background:var(--bg)}
+.olist li::before{content:counter(n);position:absolute;left:1rem;top:.8rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem;border-top:4px solid var(--c,var(--blue))}
+section.w .card{background:var(--bg)}
+.card h4{font-family:var(--serif);font-weight:600;font-size:1.08rem;color:var(--ink);margin-bottom:.35rem}
+.card .comp{font-size:.84rem;font-weight:600;color:var(--c,var(--blue));margin-bottom:.45rem}
+.card p{font-size:.94rem;margin:0}
+.c-pow{--c:var(--red)} .c-sen{--c:var(--blue)} .c-drv{--c:var(--amber)} .c-aux{--c:var(--green)} .c-gray{--c:#6b7685}
+
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:1rem 0 1.4rem}
+section.w .tbl{background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
+caption{caption-side:top;text-align:left;padding:.85rem 1rem .3rem;font-size:.88rem;color:var(--muted);font-weight:600}
+th{text-align:left;font-weight:600;color:var(--ink);background:var(--soft);padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+td{padding:.62rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.m{white-space:nowrap;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.82rem;font-weight:600;padding:.12rem .6rem;border-radius:20px}
+.tag.ok{background:var(--green-soft);color:var(--green)} .tag.no{background:var(--red-soft);color:var(--red)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1rem 0}
+.note{border-radius:10px;padding:1.1rem 1.3rem;border:1px solid var(--line);background:var(--surface)}
+section.w .note{background:var(--bg)}
+.note h4{font-family:var(--serif);font-size:1.06rem;color:var(--ink);margin-bottom:.4rem}
+.note p{font-size:.96rem;margin:0}
+.note ul{padding-left:1.1rem;font-size:.96rem} .note li{margin:.3rem 0}
+section .note.blue{background:var(--blue-soft);border-color:#c9d8ee}
+section .note.amber{background:var(--amber-soft);border-color:#efd3b0}
+section .note.green{background:var(--green-soft);border-color:#c3e1cc}
+section .note.red{background:var(--red-soft);border-color:#ecc8c3}
+
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1rem 0 1.4rem}
+.figs.three{grid-template-columns:repeat(3,1fr)}
+figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure img{width:100%;height:auto;cursor:zoom-in}
+figure.photo img{aspect-ratio:4/3;object-fit:cover}
+figcaption{padding:.7rem 1rem .85rem;font-size:.9rem;color:var(--muted);border-top:1px solid var(--line)}
+figcaption b{color:var(--ink);font-weight:600}
+.full{grid-column:1/-1}
+
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;margin:1rem 0 1.6rem}
+.phase{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.phase .k{font-family:var(--serif);font-weight:700;font-size:1.4rem;color:var(--amber);line-height:1}
+.phase p{font-size:.92rem;margin:.4rem 0 0}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:stretch;margin:1rem 0 1.6rem}
+.flow .arrow{align-self:center;font-size:1.6rem;color:var(--amber)}
+
+.code{background:#1e2733;border-radius:10px;overflow:hidden;margin:1rem 0 1.4rem}
+.code-h{display:flex;justify-content:space-between;align-items:center;padding:.55rem 1rem;background:#26313f;color:#c3ccd7;font-size:.88rem}
+.code-h button{font:inherit;font-size:.82rem;background:transparent;border:1px solid #4a5869;color:#dce3eb;border-radius:6px;padding:.2rem .7rem;cursor:pointer}
+pre{padding:1rem 1.2rem;overflow-x:auto;font-family:var(--mono);font-size:.83rem;line-height:1.65;color:#e3e9ef}
+pre .c{color:#8da0b3}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1rem 0}
+.dl a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;text-decoration:none;color:var(--ink);transition:.2s}
+.dl a:hover{border-color:var(--blue);box-shadow:0 6px 16px rgba(29,79,145,.1)}
+.dl .ext{font-size:.75rem;font-weight:700;color:var(--amber);letter-spacing:.08em}
+.dl b{display:block;font-weight:600;margin:.15rem 0}
+.dl span.s{font-size:.88rem;color:var(--muted)}
+
+.team{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.member{display:flex;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem}
+.av{flex:0 0 54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;font-family:var(--serif);font-weight:700;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.member:nth-child(2) .av{background:var(--amber)}
+.member h4{font-family:var(--serif);font-size:1.12rem;color:var(--ink)}
+.member .role{font-size:.88rem;font-weight:600;color:var(--amber);margin:.1rem 0 .4rem}
+.member p{font-size:.94rem;margin:0}
+.teacher{margin-top:1.2rem;font-size:.96rem;color:var(--muted)}
+
+footer{text-align:center;padding:2.2rem 1.5rem;font-size:.9rem;color:var(--muted)}
+
+#top{position:fixed;right:1.2rem;bottom:1.2rem;width:44px;height:44px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 6px 16px rgba(24,33,45,.25);opacity:0;pointer-events:none;transition:opacity .3s}
+#top.on{opacity:1;pointer-events:auto}
+#lb{position:fixed;inset:0;background:rgba(20,26,34,.88);display:none;align-items:center;justify-content:center;padding:1.5rem;z-index:20;cursor:zoom-out}
+#lb.on{display:flex} #lb img{max-width:96vw;max-height:88vh;width:auto;background:#fff;border-radius:6px}
+#lb p{position:absolute;bottom:1rem;left:1rem;right:1rem;text-align:center;color:#dfe5ec;font-size:.92rem}
+
+.hero-in>*,.figs>*,.cards>*,.two>*,.team>*{min-width:0}
+@media(max-width:980px){.phases{grid-template-columns:repeat(3,1fr)}.cards,.figs.three,.dl{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+  body{font-size:16px}
+  .hero-in{grid-template-columns:minmax(0,1fr);padding:3rem 1rem;gap:2rem}
+  .wrap{padding:3rem 1rem}
+  .cards,.figs,.figs.three,.two,.team,.dl{grid-template-columns:minmax(0,1fr)}
+  .phases{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:minmax(0,1fr)} .flow .arrow{transform:rotate(90deg);justify-self:center}
+}
+
+.phase h4{font-family:var(--serif);font-size:1rem;color:var(--ink);margin:.5rem 0 .3rem;line-height:1.3}
+.phase p{font-size:.88rem;margin:0;color:var(--muted)}
+.guide{grid-template-columns:repeat(3,1fr)}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.4rem 1.4rem}
+.spec div{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.spec div:nth-last-child(-n+2){border-bottom:none}
+.spec dt{color:var(--muted)} .spec dd{color:var(--ink);font-weight:600;text-align:right}
+@media(max-width:980px){.guide{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.spec div:nth-last-child(2){border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="kicker">Electrónica de Potencia · ITM 2026-2</div>
+      <h1>Control digital en doble lazo para un convertidor Boost síncrono de 12 V a 24 V</h1>
+      <p>Diseño, modelado e implementación de un control en cascada (corriente y tensión) en un Arduino Uno, orientado a sistemas solares fotovoltaicos. Prototipo experimental a escala.</p>
+      <div class="meta">
+        <span><b>Autores:</b> Mariana Trujillo Mira · Jonatan Rodríguez López</span>
+        <span><b>Docente:</b> Juan Pablo Villegas Ceballos</span>
+      </div>
+      <div class="btns">
+        <a class="btn btn-2" href="#codigo">Documentos y código</a>
+      </div>
+    </div>
+    <div class="hero-photo"><img src="img/montaje_3.jpg" alt="PCB del convertidor Boost ensamblada"></div>
+  </div>
+</header>
+
+<!-- ================= 1 DESCRIPCIÓN ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">01</span><h2>Descripción</h2></div>
+    <div class="rule"></div>
+    <p class="lead">Prototipo a escala de la etapa elevadora de un sistema solar fotovoltaico: un <strong>convertidor Boost síncrono que eleva 12 V a 24 V</strong> sobre la PCB estandarizada del curso, controlado por un <strong>Arduino Uno</strong> con un control digital en cascada. El lazo interno regula la corriente del inductor y el lazo externo regula la tensión de salida sobre una carga de 100 Ω.</p>
+    <div class="stats">
+      <div class="stat"><b>12 V → 24 V</b><span>Entrada y salida</span></div>
+      <div class="stat"><b>31,25 kHz</b><span>Frecuencia de conmutación</span></div>
+      <div class="stat"><b>23,56 V</b><span>Vo regulada en lazo cerrado</span></div>
+      <div class="stat"><b>90,0 %</b><span>Eficiencia medida</span></div>
+    </div>
+    <p><strong>Objetivo.</strong> Diseñar, modelar e implementar un control digital en cascada (corriente y tensión) para el convertidor, mediante un Arduino Uno Rev3, para regular la tensión de salida ante variaciones de carga y de tensión de entrada.</p>
+  </div>
+</section>
+
+<!-- ================= FICHA TÉCNICA ================= -->
+<section class="w">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">02</span><h2>Ficha técnica</h2></div>
+    <div class="rule"></div>
+    <dl class="spec">
+      <div><dt>Topología</dt><dd>Boost síncrono</dd></div>
+      <div><dt>Tensión de entrada / salida</dt><dd>12 V / 24 V</dd></div>
+      <div><dt>Carga</dt><dd>100 Ω (5,76 W)</dd></div>
+      <div><dt>Frecuencia de conmutación</dt><dd>31,25 kHz</dd></div>
+      <div><dt>Inductor</dt><dd>Toroide 220 µH</dd></div>
+      <div><dt>Capacitores C1 y C2</dt><dd>330 µF / 50 V</dd></div>
+      <div><dt>MOSFET Q1, Q2</dt><dd>IRF3710</dd></div>
+      <div><dt>Driver</dt><dd>IR2110</dd></div>
+      <div><dt>Sensor de corriente</dt><dd>ACS712-30A</dd></div>
+      <div><dt>Divisor de Vo</dt><dd>R3 = 70 kΩ, R4 = 10 kΩ</dd></div>
+      <div><dt>Controlador</dt><dd>Arduino Uno Rev3</dd></div>
+      <div><dt>Estrategia de control</dt><dd>Cascada PI–PI</dd></div>
+      <div><dt>Muestreo corriente / tensión</dt><dd>100 µs / 500 µs</dd></div>
+      <div><dt>Eficiencia medida</dt><dd>90,0 %</dd></div>
+      <div><dt>Equipos</dt><dd>BK 1672, UTG4122A, UT61C</dd></div>
+      <div><dt>Software</dt><dd>MATLAB, Arduino IDE, EAGLE</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ================= 2 SISTEMA ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">03</span><h2>El sistema</h2></div>
+    <div class="rule"></div>
+    <p>La etapa de potencia usa dos MOSFET IRF3710 (Q1 interruptor principal y Q2 rectificador síncrono), un driver IR2110, un inductor de 220 µH y capacitores de 330 µF / 50 V. El sensor ACS712 mide la corriente del inductor y un divisor resistivo (R3 = 70 kΩ, R4 = 10 kΩ) mide la tensión de salida. El Arduino calcula el ciclo de trabajo y genera el PWM con el Timer1 en el pin 9.</p>
+    <div class="figs">
+      <figure class="full"><img src="img/diagrama_bloques.png" alt="Diagrama de bloques del PCB" loading="lazy"><figcaption><b>Diagrama de bloques</b> de las etapas del PCB, con los valores finales del montaje.</figcaption></figure>
+      <figure><img src="img/esquematico.png" alt="Esquemático del convertidor" loading="lazy"><figcaption><b>Esquema eléctrico</b> (Boost_Converter_sch v4).</figcaption></figure>
+      <figure><img src="img/pcb_3d.png" alt="Vista 3D de la PCB" loading="lazy"><figcaption><b>Vista 3D</b> de la PCB.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 CONTROL ================= -->
+<section class="w">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">04</span><h2>Diseño del control</h2></div>
+    <div class="rule"></div>
+    <p>A partir del modelo promediado se obtuvieron las funciones de transferencia. La función <strong>vo/d es de fase no mínima</strong> (cero en el semiplano derecho en 17,4 kHz), mientras que <strong>iL/d es de fase mínima</strong>. Por eso se usó un control en cascada: un lazo rápido de corriente y un lazo lento de tensión.</p>
+    <p>Ambos controladores son PI diseñados por <strong>cancelación polo-cero</strong> sobre modelos reducidos de primer orden. Con el muestreo real del Arduino, el diseño inicial de 800 Hz dejaba el margen de fase en 42°, así que se bajó a 500 Hz.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Lazo</th><th>Kp</th><th>Ki</th><th>Muestreo</th></tr></thead>
+        <tbody>
+          <tr><td>Interno (corriente) </td><td class="m">0,0288</td><td class="m">16,10</td><td class="n">100 µs</td></tr>
+          <tr><td>Externo (tensión) </td><td class="m">0,4147</td><td class="m">13,09</td><td class="n">500 µs</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="figs">
+      <figure><img src="img/rlocus.png" alt="Lugar de las raíces" loading="lazy"><figcaption><b>Lugar de las raíces:</b> Gid (fase mínima) y Gvd (fase no mínima).</figcaption></figure>
+      <figure><img src="img/compare.png" alt="Comparación sin y con control" loading="lazy"><figcaption><b>Sin control y con control en cascada:</b> respuesta al escalón.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GUÍA DE MONTAJE ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">05</span><h2>Guía de montaje</h2></div>
+    <div class="rule"></div>
+    <p>Pasos que se siguieron para ensamblar la tarjeta y validarla, primero con el generador de señales y después con el Arduino.</p>
+    <div class="phases guide">
+      <div class="phase"><div class="k">1</div><h4>Ensamble de la PCB</h4><p>Soldar los componentes con los valores finales: C1 y C2 de 330 µF / 50 V, L1 de 220 µH, R3 = 70 kΩ (dos resistencias en serie) y R4 = 10 kΩ, y el ACS712 en serie con L1.</p></div>
+      <div class="phase"><div class="k">2</div><h4>MOSFET</h4><p>Montar Q1 y Q2 (IRF3710) sobre borneras de resorte de tres pines para reemplazarlos sin desoldar.</p></div>
+      <div class="phase"><div class="k">3</div><h4>Conexión del banco</h4><p>Fuente: 12 V a la etapa de potencia y 15 V a V_INSTRUMENTACIÓN. Carga de 100 Ω en la salida.</p></div>
+      <div class="phase"><div class="k">4</div><h4>Antes de energizar</h4><p>Verificar las conexiones y fijar el límite de corriente. El pulsador PULL_OFF apaga el driver.</p></div>
+      <div class="phase"><div class="k">5</div><h4>Prueba en lazo abierto</h4><p>Generador en la bornera PWM (31,25 kHz, 5 Vpp, offset 2,5 V, 50 %). Con el driver apagado (LED D8) Vo = 11,25 V; con PULL_ON (LED D7) Vo = 23,70 V.</p></div>
+      <div class="phase"><div class="k">6</div><h4>Prueba en lazo cerrado</h4><p>Cambiar el generador por el pin 9 del Arduino y cargar el firmware. Encender primero el Arduino (calibra el ACS712), luego la fuente de 12 V, habilitar el driver y leer el monitor serie a 115200 baudios.</p></div>
+    </div>
+    <div class="figs three">
+      <figure class="photo"><img src="img/montaje_1.jpg" alt="PCB ensamblada" loading="lazy"><figcaption><b>Paso 1–2:</b> PCB ensamblada.</figcaption></figure>
+      <figure class="photo"><img src="img/montaje_4.jpg" alt="Banco de pruebas" loading="lazy"><figcaption><b>Paso 3:</b> generador y fuente del banco de pruebas.</figcaption></figure>
+      <figure class="photo"><img src="img/montaje_5.jpg" alt="PCB energizada" loading="lazy"><figcaption><b>Paso 5:</b> PCB energizada con la señal PWM.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 RESULTADOS ================= -->
+<section class="w">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">06</span><h2>Resultados</h2></div>
+    <div class="rule"></div>
+    <p><strong>1. Lazo abierto con generador (D = 50 %).</strong> Con el driver apagado la salida fue 11,25 V; al habilitarlo subió a <strong>23,70 V</strong> con 0,52 A de entrada.</p>
+    <div class="figs">
+      <figure class="photo"><img src="img/montaje_6.jpg" alt="Driver deshabilitado, Vo 11,25 V" loading="lazy"><figcaption><b>Driver apagado:</b> Vo = 11,25 V.</figcaption></figure>
+      <figure class="photo"><img src="img/montaje_7.jpg" alt="Driver habilitado, Vo 23,70 V" loading="lazy"><figcaption><b>Driver encendido:</b> Vo = 23,70 V.</figcaption></figure>
+    </div>
+    <p><strong>2. Lazo cerrado con el Arduino.</strong> La tensión subió en rampa hasta la referencia y se mantuvo regulada. Valores del monitor serie:</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Variable</th><th>Esperado</th><th>Lazo abierto (medido)</th><th>Lazo cerrado (monitor serie)</th></tr></thead>
+        <tbody>
+          <tr><td>Tensión de salida Vo</td><td class="n">24,00 V</td><td class="n">23,70 V</td><td class="m">23,56 V</td></tr>
+          <tr><td>Corriente del inductor iL</td><td class="n">0,48 A</td><td class="n">0.42</td><td class="m">0,41 A</td></tr>
+          <tr><td>Ciclo de trabajo d</td><td class="n">0,50</td><td class="n">0,50</td><td class="m">0,52</td></tr>
+          <tr><td>Eficiencia η</td><td class="n">98,9 % (modelo)</td><td class="n">90,0 %</td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">La eficiencia medida es menor que la del modelo principalmente porque el IR2110 no introduce tiempo muerto entre los MOSFET.</p>
+  </div>
+</section>
+
+<!-- ================= 6 CONCLUSIONES ================= -->
+<section id="codigo">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">07</span><h2>Conclusiones</h2></div>
+    <div class="rule"></div>
+    <ol class="olist">
+      <li>El convertidor elevó 12 V a 23,70 V en lazo abierto y reguló la salida en 24 V en lazo cerrado con el Arduino.</li>
+      <li>El cero en el semiplano derecho de vo/d justifica el control en cascada.</li>
+      <li>La cancelación polo-cero dio ganancias PI simples de calcular, con márgenes de fase de 57,6° y 89,2°; considerar el muestreo real del Arduino fue determinante.</li>
+    </ol>
+    <h3>Documentos y código</h3>
+    <div class="dl">
+      <a href="docs/Informe_Final_Boost_Doble_Lazo.pdf" target="_blank"><span class="ext">PDF</span><b>Informe final</b><span class="s">Documento completo</span></a>
+      <a href="codigo/Boost_DobleLazo.ino" download><span class="ext">INO</span><b>Firmware Arduino</b><span class="s">Control PI–PI</span></a>
+      <a href="codigo/Boost_Control_PI_Cancelacion.m" download><span class="ext">MATLAB</span><b>Diseño del control</b><span class="s">Cancelación polo-cero</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7 EQUIPO ================= -->
+<section class="w">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-n">08</span><h2>Equipo</h2></div>
+    <div class="rule"></div>
+    <div class="team">
+      <div class="member"><div class="av">MT</div><div><h4>Mariana Trujillo Mira</h4><div class="role">Modelado, control e integración</div></div></div>
+      <div class="member"><div class="av">JR</div><div><h4>Jonatan Rodríguez López</h4><div class="role">Hardware, montaje y validación</div></div></div>
+    </div>
+    <p class="teacher"><strong>Docente:</strong> Juan Pablo Villegas Ceballos · Electrónica de Potencia EPW103-1</p>
+  </div>
+</section>
+
+<footer>Institución Universitaria ITM · Facultad de Ingeniería · Ingeniería Electrónica · Semestre 2026-2 · Medellín, Colombia</footer>
+
+<button id="top" type="button" aria-label="Volver arriba">↑</button>
+<div id="lb" role="dialog" aria-label="Imagen ampliada"><img alt=""><p></p></div>
+
+<script>
+const topBtn=document.getElementById('top');
+addEventListener('scroll',()=>topBtn.classList.toggle('on',scrollY>600),{passive:true});
+topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+
+const lb=document.getElementById('lb');
+document.querySelectorAll('figure img').forEach(img=>img.addEventListener('click',()=>{
+  lb.querySelector('img').src=img.src;
+  const c=img.closest('figure').querySelector('figcaption'); lb.querySelector('p').textContent=c?c.textContent:'';
+  lb.classList.add('on');
+}));
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+
+</script>
+</body>
+</html>
