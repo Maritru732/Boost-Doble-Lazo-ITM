@@ -158,6 +158,14 @@ footer{text-align:center;padding:2.2rem 1.5rem;font-size:.9rem;color:var(--muted
 .spec div:nth-last-child(-n+2){border-bottom:none}
 .spec dt{color:var(--muted)} .spec dd{color:var(--ink);font-weight:600;text-align:right}
 @media(max-width:980px){.guide{grid-template-columns:1fr 1fr}}
+.about{display:grid;grid-template-columns:280px minmax(0,1fr);gap:2.4rem;align-items:start;max-width:980px}
+.about-photo{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 14px 32px rgba(24,33,45,.12)}
+.about-photo img{width:100%;aspect-ratio:4/5;object-fit:cover}
+h3.about-name{margin:0 0 .2rem;font-size:1.5rem}
+.about-role{font-size:.95rem;font-weight:600;color:var(--amber);margin-bottom:1rem}
+.about-tags{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 .4rem}
+.about-tags li{font-size:.86rem;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:.25rem .75rem;border-radius:20px}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr);gap:1.6rem}.about-photo{max-width:260px}}
 @media(max-width:760px){.guide{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.spec div:nth-last-child(2){border-bottom:1px solid var(--line)}}
 </style>
 </head>
@@ -171,7 +179,8 @@ footer{text-align:center;padding:2.2rem 1.5rem;font-size:.9rem;color:var(--muted
       <h1>Control digital en doble lazo para un convertidor Boost síncrono de 12 V a 24 V</h1>
       <p>Diseño, modelado e implementación de un control en cascada (corriente y tensión) en un Arduino Uno, orientado a sistemas solares fotovoltaicos. Prototipo experimental a escala.</p>
       <div class="meta">
-        <span><b>Autores:</b> Mariana Trujillo Mira · Jonatan Rodríguez López</span>
+        <span><b>Autora:</b> Mariana Trujillo Mira</span>
+        <span><b>Proyecto en equipo con:</b> Jonatan Rodríguez López</span>
         <span><b>Docente:</b> Juan Pablo Villegas Ceballos</span>
       </div>
       <div class="btns">
@@ -328,16 +337,25 @@ footer{text-align:center;padding:2.2rem 1.5rem;font-size:.9rem;color:var(--muted
   </div>
 </section>
 
-<!-- ================= 7 EQUIPO ================= -->
-<section class="w">
+<!-- ================= 8 SOBRE MÍ ================= -->
+<section class="w" id="sobre-mi">
   <div class="wrap">
-    <div class="sec-head"><span class="sec-n">08</span><h2>Equipo</h2></div>
+    <div class="sec-head"><span class="sec-n">08</span><h2>Sobre mí</h2></div>
     <div class="rule"></div>
-    <div class="team">
-      <div class="member"><div class="av">MT</div><div><h4>Mariana Trujillo Mira</h4><div class="role">Modelado, control e integración</div></div></div>
-      <div class="member"><div class="av">JR</div><div><h4>Jonatan Rodríguez López</h4><div class="role">Hardware, montaje y validación</div></div></div>
+    <div class="about">
+      <div class="about-photo"><img src="img/sobre_mi.jpg" alt="Foto de Mariana Trujillo Mira" loading="lazy"></div>
+      <div>
+        <h3 class="about-name">Mariana Trujillo Mira</h3>
+        <div class="about-role">Estudiante de Ingeniería Electrónica · Institución Universitaria ITM</div>
+        <p>Soy estudiante de Ingeniería Electrónica en la Institución Universitaria ITM, en Medellín, y actualmente curso el último semestre de la carrera. Me interesan la electrónica de potencia, los sistemas de control y la programación de microcontroladores.</p>
+        <p>Este proyecto lo desarrollé en equipo con un compañero del curso. Mi aporte principal fue el modelado del convertidor, el diseño de los controladores PI en MATLAB, la programación del control en el Arduino y la integración del informe final.</p>
+        <ul class="about-tags">
+          <li>Electrónica de potencia</li><li>Sistemas de control</li><li>MATLAB</li><li>Arduino / C++</li><li>Modelado en espacio de estados</li>
+        </ul>
+        <p class="teacher"><strong>Docente del curso:</strong> Juan Pablo Villegas Ceballos · Electrónica de Potencia EPW103-1<br>
+        <strong>GitHub:</strong> <a href="https://github.com/Maritru732">github.com/Maritru732</a></p>
+      </div>
     </div>
-    <p class="teacher"><strong>Docente:</strong> Juan Pablo Villegas Ceballos · Electrónica de Potencia EPW103-1</p>
   </div>
 </section>
 

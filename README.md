@@ -36,9 +36,8 @@ codigo/
 
 > El script `Boost_Control_PI_Cancelacion.m` usa `fci = 800`. Con `fci = 500` se obtienen las ganancias implementadas en el Arduino.
 
-## Autores
+## Autora
 
-- **Mariana Trujillo Mira**: modelado, control, firmware e integración
-- **Jonatan Rodríguez López**: hardware, montaje y validación experimental
+**Mariana Trujillo Mira**, estudiante de último semestre de Ingeniería Electrónica en la Institución Universitaria ITM. Portafolio individual de un proyecto desarrollado en equipo con Jonatan Rodríguez López.
 
 Docente: Juan Pablo Villegas Ceballos
